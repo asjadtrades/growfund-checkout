@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowFund Premium Checkout</title>
+    <style>
+        body { background-color: #0d0d0d; color: #ffffff; font-family: sans-serif; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .checkout-card { background: #1a1a1a; padding: 30px; border-radius: 12px; max-width: 450px; width: 100%; border: 1px solid #2d2d2d; box-shadow: 0 8px 24px rgba(0,0,0,0.5); box-sizing: border-box; }
+        h2 { text-align: center; color: #ff9900; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 14px; color: #aaa; }
+        input { width: 100%; padding: 12px; background: #262626; border: 1px solid #3d3d3d; border-radius: 6px; color: white; box-sizing: border-box; }
+        .payment-box { background: #222; border: 1px solid #ff9900; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; }
+        .addr-text { font-size: 13px; background: #111; padding: 10px; border-radius: 4px; word-break: break-all; color: #00ffcc; margin: 10px 0; }
+        .btn-submit { width: 100%; background: #00c853; color: white; font-weight: bold; border: none; padding: 14px; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        .status-msg { font-size: 14px; margin-top: 15px; font-weight: bold; text-align: center; line-height: 1.6; }
+        .success { color: #00c853; }
+        .error { color: #ff3d00; }
+    </style>
+</head>
+<body>
+
+<div class="checkout-card">
+    <h2>GrowFund $1K Challenge</h2>
+    
+    <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" id="userEmail" placeholder="name@gmail.com" required>
+    </div>
+
+    <div style="margin-top: 15px; font-size: 16px; font-weight: bold; text-align: center;">
+        Price to Pay: <span style="color: #ff9900;">$12 USD</span>
+    </div>
+
+    <div class="payment-box">
+        <div style="font-weight: bold; font-size: 14px; color: #aaa;">Network: <span style="color:#fff;">BNB Chain (BEP20)</span></div>
+        <div class="addr-text">0xB205499d5600Cb3eb3bA4Ea4538d3603532DeBbA</div>
+    </div>
+
+    <div class="input-group" style="margin-top: 20px;">
+        <label>Transaction Hash (TxID)</label>
+        <input type="text" id="txidInput" placeholder="Paste your TxID here" required>
+    </div>
+
+    <button class="btn-submit" onclick="submitCheckout()">Submit Payment & Get Account</button>
+    <div id="submitMsg" class="status-msg"></div>
+</div>
+
+<script>
+    async function submitCheckout() {
+        const email = document.getElementById('userEmail').value.trim();
+        const txid = document.getElementById('txidInput').value.trim();
+        const submitMsg = document.getElementById('submitMsg');
+
+        if(!email || !txid) {
+            submitMsg.innerHTML = "<span class='error'>Please fill all details!</span>";
+            return;
+        }
+
+        submitMsg.style.color = "#ff9900";
+        submitMsg.innerText = "Processing payment & verifying TxID...";
+
+        try {
+            const response = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, txid })
+            });
+            
+            const data = await response.json();
+            
+            if(data.success) {
+                submitMsg.className = "status-msg success";
+                submitMsg.innerHTML = `🎉 Payment Logged!<br><br><b>Your Live Trader Credentials:</b><br>Login ID: <span style="color:#fff">${data.id}</span><br>Password: <span style="color:#fff">${data.pass}</span><br><br>👉 <a href="https://trade.mql5.com/trade" target="_blank" style="color:#ff9900; text-decoration:underline;">Click Here to Login Dashboard</a>`;
+            } else {
+                submitMsg.className = "status-msg error";
+                submitMsg.innerText = data.message;
+            }
+        } catch (error) {
+            submitMsg.className = "status-msg error";
+            submitMsg.innerText = "Connection Error! Please try again.";
+        }
+    }
+</script>
+</body>
+</html>
